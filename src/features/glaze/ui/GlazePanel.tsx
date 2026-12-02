@@ -40,6 +40,12 @@ export function GlazePanel({
         layers={recipe.layers}
         onChange={(layers) => onChange({ ...recipe, layers })}
       />
+      {recipe.slipConfirmed && recipe.slip && (
+        <p className="note slip-glaze-note">
+          已确认 {recipe.slip.strokes.length} 笔沥浆凸线并入器形：施釉需同时覆盖凸顶与沟底，
+          沟底易积釉、凸顶易薄釉，叠层时留意厚度差。
+        </p>
+      )}
       <p className="note">
         预览显示施釉色。最终色泽由釉层、泥胎与实际热程共同形成。
       </p>

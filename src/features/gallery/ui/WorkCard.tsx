@@ -1,6 +1,7 @@
 import { Trash2, ArrowUpRight } from "lucide-react";
 import type { FiringResult } from "@/shared/types";
 import { VesselScene } from "@/features/form";
+import { simulateSlip } from "@/features/slip";
 import { workDate, workTraits } from "../lib/labels";
 export function WorkCard({
   work,
@@ -11,6 +12,11 @@ export function WorkCard({
   onReuse: () => void;
   onRemove: () => void;
 }) {
+  const slipPlan =
+    work.recipe.slipConfirmed && work.recipe.slip
+      ? work.recipe.slip
+      : undefined;
+  const slipSim = slipPlan ? simulateSlip(work.recipe.form, slipPlan) : undefined;
   return (
     <article className="work-card">
       <div className="work-image">
@@ -22,6 +28,8 @@ export function WorkCard({
           distortion={work.distortion}
           cracking={work.cracking}
           flow={work.flow}
+          slipPlan={slipPlan}
+          slipSim={slipSim}
         />
       </div>
       <div className="work-body">
@@ -34,6 +42,15 @@ export function WorkCard({
             {work.recipe.form.thickness} mm 器壁 · {work.recipe.layers.length}{" "}
             层釉 · 烧缩 {(work.shrinkage * 100).toFixed(1)}%
           </p>
+          {work.slipInfo?.confirmed && (
+            <p>
+              沥浆凸线 {work.slipInfo.strokeCount} 笔，交叉{" "}
+              {work.slipInfo.bondedCount}/{work.slipInfo.crossingCount} 接牢
+              {work.slipInfo.sealedHoles.length
+                ? `；闭合细孔：${work.slipInfo.sealedHoles.join("、")}`
+                : "；细孔全部留空"}
+            </p>
+          )}
           {work.observations.map((note) => (
             <p key={note}>{note}</p>
           ))}

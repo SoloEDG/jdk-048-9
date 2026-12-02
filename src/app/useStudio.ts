@@ -47,6 +47,11 @@ export function useStudio() {
   }, []);
   const changeRecipe = (recipe: Recipe) =>
     setDocument((current) => ({ ...current, recipe }));
+  const confirmSlip = () =>
+    setDocument((current) => ({
+      ...current,
+      recipe: { ...current.recipe, slipConfirmed: true },
+    }));
   const start = () => {
     if (activeRun.current) return;
     const frozen = copyRecipe(document.recipe);
@@ -67,6 +72,7 @@ export function useStudio() {
     prediction,
     savingError,
     changeRecipe,
+    confirmSlip,
     start,
     pin: () => setDocument(pinComparison),
     load: (recipe: Recipe) =>

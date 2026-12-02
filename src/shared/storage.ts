@@ -1,5 +1,5 @@
 import type { StudioDocument } from "./types";
-import { createDocument } from "./defaults";
+import { createDocument, defaultSlipPlan } from "./defaults";
 const storageKey = "kiln-studio-jdk-048-v1";
 export function loadDocument(): StudioDocument {
   try {
@@ -15,6 +15,11 @@ export function loadDocument(): StudioDocument {
       !Array.isArray(value.comparisons)
     )
       return createDocument();
+    // 旧存档没有沥浆方案时补齐，保证模块始终可用。
+    if (!value.recipe.slip) {
+      value.recipe.slip = defaultSlipPlan();
+      value.recipe.slipConfirmed = false;
+    }
     return value;
   } catch {
     return createDocument();

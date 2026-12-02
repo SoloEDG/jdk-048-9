@@ -1,4 +1,55 @@
-import type { Recipe, StudioDocument } from "./types";
+import type { Recipe, SlipPlan, StudioDocument } from "@/shared/types";
+import { newId } from "./document";
+
+export function defaultSlipPlan(): SlipPlan {
+  return {
+    settings: {
+      nozzleMm: 2.4,
+      pourRate: 3.2,
+      tiltDeg: 8,
+      consistency: "medium",
+      refillLimit: 3,
+      waitBetweenMin: 6,
+    },
+    strokes: [
+      {
+        id: newId(),
+        order: 1,
+        name: "经线 甲",
+        kind: "meridian",
+        from: { h: 0.18, theta: -38 },
+        to: { h: 0.86, theta: -38 },
+        pourScale: 1,
+        topAtCrossings: true,
+      },
+      {
+        id: newId(),
+        order: 2,
+        name: "环带 乙",
+        kind: "ring",
+        from: { h: 0.52, theta: -110 },
+        to: { h: 0.52, theta: 110 },
+        pourScale: 0.9,
+        topAtCrossings: false,
+      },
+      {
+        id: newId(),
+        order: 3,
+        name: "斜引 丙",
+        kind: "diagonal",
+        from: { h: 0.3, theta: 72 },
+        to: { h: 0.74, theta: -8 },
+        pourScale: 0.8,
+        topAtCrossings: true,
+      },
+    ],
+    holes: [
+      { id: newId(), name: "气孔 一", h: 0.42, theta: 95, diameterMm: 3, mustStayOpen: true },
+      { id: newId(), name: "气孔 二", h: 0.66, theta: 28, diameterMm: 2.4, mustStayOpen: true },
+    ],
+  };
+}
+
 export function createRecipe(): Recipe {
   return {
     name: "雨后 · 青釉瓶",
@@ -25,6 +76,8 @@ export function createRecipe(): Recipe {
       { id: "hold", minutes: 25, target: 1240 },
       { id: "cool", minutes: 180, target: 25 },
     ],
+    slip: defaultSlipPlan(),
+    slipConfirmed: false,
   };
 }
 export function createDocument(): StudioDocument {

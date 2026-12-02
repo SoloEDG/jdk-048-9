@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { FormDraft } from "@/shared/types";
+import type { FormDraft, SlipPlan, SlipSimulation } from "@/shared/types";
 import { latheProfile, radiusAt } from "../lib/geometry";
+import { buildBeadPaths, buildHoles, variableTube } from "@/features/slip";
 interface Props {
   form: FormDraft;
   color: string;
@@ -11,6 +12,9 @@ interface Props {
   cracking?: number;
   flow?: number;
   compact?: boolean;
+  /** 已确认并入器形的沥浆凸线 */
+  slipPlan?: SlipPlan;
+  slipSim?: SlipSimulation;
 }
 export function VesselScene({
   form,
@@ -20,6 +24,8 @@ export function VesselScene({
   cracking = 0,
   flow = 0,
   compact = false,
+  slipPlan,
+  slipSim,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -66,6 +72,49 @@ export function VesselScene({
     vessel.castShadow = true;
     vessel.receiveShadow = true;
     scene.add(vessel);
+
+    // 已确认的沥浆凸线是器形的一部分：随器身一起收缩，不是平面花纹
+    const slipGeometries: THREE.BufferGeometry[] = [];
+    if (slipPlan && slipSim) {
+      for (const path of buildBeadPaths(form, slipPlan, slipSim, shrinkage)) {
+        const points = path.actual.map(
+          (p) => new THREE.Vector3(p.x, p.y, p.z),
+        );
+        const beadGeo = variableTube(points, path.beadRadius);
+        const bead = new THREE.Mesh(
+          beadGeo,
+          new THREE.MeshPhysicalMaterial({
+            color: path.color,
+            roughness: 0.4,
+            clearcoat: 0.4,
+            clearcoatRoughness: 0.3,
+          }),
+        );
+        bead.castShadow = true;
+        scene.add(bead);
+        slipGeometries.push(beadGeo);
+      }
+      for (const marker of buildHoles(form, slipPlan, slipSim, undefined, shrinkage)) {
+        const n = new THREE.Vector3(
+          marker.normal.x,
+          marker.normal.y,
+          marker.normal.z,
+        ).normalize();
+        const discGeo = new THREE.CircleGeometry(marker.radiusMm, 20);
+        const disc = new THREE.Mesh(
+          discGeo,
+          new THREE.MeshBasicMaterial({ color: "#3a3128" }),
+        );
+        disc.position.set(
+          marker.position.x,
+          marker.position.y,
+          marker.position.z,
+        );
+        disc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+        scene.add(disc);
+        slipGeometries.push(discGeo);
+      }
+    }
     const lines: THREE.Line[] = [];
     const scale = 1 - shrinkage;
     // Defect marks follow the fired surface; identical inputs yield identical marks.
@@ -176,10 +225,20 @@ export function VesselScene({
       lines.forEach((line) => line.geometry.dispose());
       crackMaterial.dispose();
       dripMaterial.dispose();
+      slipGeometries.forEach((g) => g.dispose());
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [form, color, shrinkage, distortion, cracking, flow]);
+  }, [
+    form,
+    color,
+    shrinkage,
+    distortion,
+    cracking,
+    flow,
+    slipPlan,
+    slipSim,
+  ]);
   return (
     <div
       ref={host}
