@@ -1,0 +1,57 @@
+import { Trash2, ArrowUpRight } from "lucide-react";
+import type { FiringResult } from "@/shared/types";
+import { VesselScene } from "@/features/form";
+import { workDate, workTraits } from "../lib/labels";
+export function WorkCard({
+  work,
+  onReuse,
+  onRemove,
+}: {
+  work: FiringResult;
+  onReuse: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <article className="work-card">
+      <div className="work-image">
+        <VesselScene
+          compact
+          form={work.recipe.form}
+          color={work.color}
+          shrinkage={work.shrinkage}
+          distortion={work.distortion}
+          cracking={work.cracking}
+          flow={work.flow}
+        />
+      </div>
+      <div className="work-body">
+        <span className="eyebrow">{workDate(work)}</span>
+        <h3>{work.recipe.name}</h3>
+        <p>{workTraits(work).join(" · ")}</p>
+        <details>
+          <summary>烧成手记</summary>
+          <p>
+            {work.recipe.form.thickness} mm 器壁 · {work.recipe.layers.length}{" "}
+            层釉 · 烧缩 {(work.shrinkage * 100).toFixed(1)}%
+          </p>
+          {work.observations.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </details>
+        <footer>
+          <button className="text-button" onClick={onReuse}>
+            以此再做一件
+            <ArrowUpRight size={14} />
+          </button>
+          <button
+            className="icon"
+            aria-label={`移除作品${work.recipe.name}`}
+            onClick={onRemove}
+          >
+            <Trash2 size={15} />
+          </button>
+        </footer>
+      </div>
+    </article>
+  );
+}
